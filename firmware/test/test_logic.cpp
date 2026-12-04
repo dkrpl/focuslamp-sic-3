@@ -101,12 +101,26 @@ int main() {
     CHECK(parseMlClass("AWAY") == ML_AWAY, "parse AWAY");
     CHECK(strcmp(mlClassName(ML_DISTRACTED), "DISTRACTED") == 0, "name DISTRACTED"); }
 
-  printf("Stage 3: prioritas Edge Impulse vs server & guard aktuator saat IDLE/READY\n");
-  { CHECK(shouldAcceptMlPrediction(true, "edge"), "edge aktif terima source edge");
-    CHECK(!shouldAcceptMlPrediction(true, "server"), "edge aktif tolak overwrite server");
-    CHECK(shouldAcceptMlPrediction(false, "server"), "edge nonaktif terima source server");
-    CHECK(!shouldAcceptMlPrediction(false, nullptr), "tolak source null");
-    CHECK(!shouldAcceptMlPrediction(false, ""), "tolak source kosong");
+  printf("Stage 3: mode hibrida (online Random Forest server, offline cadangan Edge Impulse) & guard aktuator\n");
+  { CHECK(isServerMlFresh(true, true, 5000, 2000, 10000), "MQTT aktif + prediksi server 3 dtk lalu -> server segar");
+    CHECK(!isServerMlFresh(false, true, 5000, 2000, 10000), "MQTT putus -> server tidak segar");
+    CHECK(!isServerMlFresh(true, false, 5000, 0, 10000), "belum pernah ada prediksi server -> tidak segar");
+    CHECK(!isServerMlFresh(true, true, 15000, 2000, 10000), "server diam >10 dtk -> timeout");
+
+    CHECK(!shouldRunEdgeFallback(false, false, false, 5000, 0, 10000), "USE_EDGE_IMPULSE=0 -> edge tidak pernah jalan");
+    CHECK(!shouldRunEdgeFallback(true, true, true, 5000, 2000, 10000), "online & server segar -> edge diam (pakai Random Forest)");
+    CHECK(shouldRunEdgeFallback(true, false, true, 5000, 2000, 10000), "MQTT putus -> edge otomatis aktif");
+    CHECK(shouldRunEdgeFallback(true, true, true, 15000, 2000, 10000), "server timeout >10 dtk -> edge otomatis aktif");
+    CHECK(shouldRunEdgeFallback(true, true, false, 5000, 0, 10000), "baru menyala / server belum membalas -> edge siap bantu");
+
+    CHECK(shouldAcceptMlPrediction(true, "server", true), "online: terima prediksi Random Forest server");
+    CHECK(shouldAcceptMlPrediction(true, "server", false), "baru reconnect dari offline: server langsung ambil alih");
+    CHECK(!shouldAcceptMlPrediction(true, "edge", true), "online & server segar: tolak overwrite edge");
+    CHECK(shouldAcceptMlPrediction(true, "edge", false), "offline / server timeout: terima cadangan edge");
+    CHECK(!shouldAcceptMlPrediction(false, "edge", false), "edge nonaktif: tolak source edge");
+    CHECK(shouldAcceptMlPrediction(false, "server", false), "edge nonaktif: terima source server");
+    CHECK(!shouldAcceptMlPrediction(false, nullptr, false), "tolak source null");
+    CHECK(!shouldAcceptMlPrediction(false, "", false), "tolak source kosong");
 
     CHECK(!shouldMlDriveActuators(ST_IDLE, ML_AWAY, 1000, 900, 15000), "IDLE tidak boleh dibajak ML");
     CHECK(!shouldMlDriveActuators(ST_READY, ML_DISTRACTED, 1000, 900, 15000), "READY tidak boleh dibajak ML");

@@ -82,7 +82,7 @@ Isi `backend-fastapi\.env` terlebih dulu (minimal `ADMIN_INITIAL_PASSWORD`; MQTT
 jalankan_semua_tes.bat
 ```
 
-Backend 79 tes, dashboard 9 tes, ML 11 tes. Pengujian lain: `firmware/test` (85 pemeriksaan logika firmware), `firebase/` (`npm test`, 76 skenario aturan keamanan), dan `android-app` (`gradlew test`, 650 pemeriksaan logika inti).
+Backend 79 tes, dashboard 9 tes, ML 11 tes. Pengujian lain: `firmware/test` (97 pemeriksaan logika firmware), `firebase/` (`npm test`, 76 skenario aturan keamanan), dan `android-app` (`gradlew test`, 650 pemeriksaan logika inti).
 
 ## Keamanan
 

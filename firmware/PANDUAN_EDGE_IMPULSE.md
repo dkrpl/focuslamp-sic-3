@@ -85,17 +85,20 @@ Wajar kalau Edge Impulse sedikit lebih rendah: modelnya harus muat di memori ESP
 4. **Tools → Partition Scheme → Huge APP (3MB No OTA/1MB SPIFFS)**. Model dan library butuh ruang lebih besar dari bawaan.
 5. **Upload**. Compile pertama bisa **5–15 menit**, karena library Edge Impulse besar. Itu normal.
 
-## Langkah 9 — Buktikan modelnya jalan di ESP32
+## Langkah 9 — Buktikan mode hibrida (Online = Random Forest, Offline = Edge Impulse)
 
-1. Buka **Serial Monitor** (115200). Setiap kali kondisi yang ditebak **berubah**, muncul baris seperti di bawah (ESP32 menebak tiap 1 detik, tapi hanya mencetak saat hasilnya berganti):
+1. **Saat online (WiFi + MQTT + dashboard aktif):** buka **Serial Monitor** (115200). Prediksi berasal dari model **Random Forest (Colab)** di server:
    ```
-   [ML-edge] Prediksi -> OPTIMAL_FOCUS (conf=0.91)
+   [ML-server] Prediksi -> OPTIMAL_FOCUS (conf=0.94)
    ```
-   Coba gerakkan tangan di depan sensor atau tutup sensor cahaya supaya kondisinya berubah.
-2. Dashboard → **Live Monitoring**: sumber prediksi tertulis **Edge Impulse di ESP32**. Di aplikasi Android juga.
-3. **Uji tanpa internet:** matikan WiFi/hotspot, lalu tinggalkan meja saat sesi berjalan. Timer tetap dijeda oleh model di ESP32.
+2. **Uji offline (cadangan Edge Impulse):** matikan WiFi/hotspot (atau hentikan dashboard > 10 detik), lalu gerakkan tangan / tutup sensor cahaya / tinggalkan meja saat sesi berjalan. Serial Monitor otomatis berpindah ke:
+   ```
+   [ML-edge] Prediksi -> AWAY (conf=0.91)
+   ```
+   Lampu NeoPixel, OLED, Buzzer, dan jeda timer tetap berjalan mandiri menggunakan model di ESP32.
+3. **Kembali online:** nyalakan WiFi/hotspot lagi; begitu MQTT tersambung dan server membalas, ESP32 otomatis kembali memakai `[ML-server]` (Random Forest).
 
-Saat `USE_EDGE_IMPULSE 1`, ESP32 **mengutamakan prediksinya sendiri**, dan server tidak menimpanya.
+Saat `USE_EDGE_IMPULSE 1`, ESP32 memakai **Random Forest (server)** sebagai prioritas utama ketika online, dan otomatis beralih ke **Edge Impulse** ketika koneksi atau server terputus.
 
 ---
 

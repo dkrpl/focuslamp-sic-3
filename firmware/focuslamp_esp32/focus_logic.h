@@ -45,10 +45,38 @@ inline MlFocusClass parseMlClass(const char* name) {
   return ML_NONE;
 }
 
-inline bool shouldAcceptMlPrediction(bool useEdgeImpulse, const char* source) {
+// Cek apakah prediksi Random Forest dari server masih segar (MQTT tersambung & baru diterima).
+inline bool isServerMlFresh(
+    bool mqttConnected,
+    bool hasServerMl,
+    uint32_t now,
+    uint32_t lastServerMlMs,
+    uint32_t serverTimeoutMs) {
+  if (!mqttConnected || !hasServerMl) return false;
+  return (uint32_t)(now - lastServerMlMs) <= serverTimeoutMs;
+}
+
+// Kapan Edge Impulse on-device diaktifkan sebagai cadangan offline:
+// aktif bila USE_EDGE_IMPULSE=1 DAN prediksi server tidak tersedia (MQTT putus / server timeout).
+inline bool shouldRunEdgeFallback(
+    bool useEdgeImpulse,
+    bool mqttConnected,
+    bool hasServerMl,
+    uint32_t now,
+    uint32_t lastServerMlMs,
+    uint32_t serverTimeoutMs) {
+  if (!useEdgeImpulse) return false;
+  return !isServerMlFresh(mqttConnected, hasServerMl, now, lastServerMlMs, serverTimeoutMs);
+}
+
+// Prioritas hibrida:
+// - Online: "server" (Random Forest Colab) selalu diterima sebagai model utama.
+// - Offline / server timeout: "edge" (Edge Impulse di ESP32) diterima sebagai cadangan (!serverFresh).
+inline bool shouldAcceptMlPrediction(bool useEdgeImpulse, const char* source, bool serverFresh = false) {
   if (!source || source[0] == '\0') return false;
-  if (useEdgeImpulse) return strcmp(source, "edge") == 0;
-  return true;
+  if (strcmp(source, "server") == 0) return true;
+  if (strcmp(source, "edge") == 0) return useEdgeImpulse && !serverFresh;
+  return false;
 }
 
 inline bool shouldMlDriveActuators(

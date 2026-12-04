@@ -49,7 +49,7 @@ Ikuti **`firmware/PANDUAN_EDGE_IMPULSE.md`**. Ringkasnya:
 2. Impulse: 5 fitur (`distance_cm`, `distance_std`, `distance_delta`, `light_pct`, `dock`) → **Raw Data** → **Classification**.
 3. Ekspor **Arduino library (.zip)** → Arduino IDE **Sketch → Include Library → Add .ZIP Library...**
 4. Ubah `#define USE_EDGE_IMPULSE 1`, pastikan nama `#include <focuslamp_stage3_inferencing.h>` cocok, pilih **Partition Scheme: Huge APP**, lalu Upload.
-5. Saat aktif, ESP32 memprioritaskan prediksinya sendiri (`"ml_source":"edge"`) dan server tidak menimpanya. Lampu tetap bisa menjeda timer walau internet putus.
+5. Saat `USE_EDGE_IMPULSE 1`, firmware memakai mode hibrida: **saat online** menggunakan model utama **Random Forest (Colab)** dari server (`[ML-server]`), dan **saat offline / server tidak merespons > 10 detik** otomatis beralih ke **Edge Impulse di ESP32** (`[ML-edge]`). Begitu koneksi pulih, kontrol otomatis kembali ke Random Forest.
 
 ## 5. Hubungan dengan Firebase & Android
 Firmware **tetap memakai MQTT (EMQX)**, karena Firebase tidak perlu dipasang di ESP32. Dashboard yang sedang menyala (laptop / Streamlit Cloud) bertindak sebagai **jembatan**: data lampu diteruskan ke Firebase untuk aplikasi Android, dan perintah Mulai/Berhenti dari Android diteruskan ke topik `.../cmd`. Pengaturan akun EMQX: `docs/EMQX_SETUP.md`.
@@ -58,4 +58,4 @@ Firmware **tetap memakai MQTT (EMQX)**, karena Firebase tidak perlu dipasang di 
 ```bash
 g++ -std=c++11 -o test_logic firmware/test/test_logic.cpp && ./test_logic
 ```
-Hasil yang diharapkan: `85 checks passed, 0 failed`.
+Hasil yang diharapkan: `97 checks passed, 0 failed`.

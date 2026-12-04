@@ -43,7 +43,7 @@
 
 // Ubah menjadi 1 setelah install library .zip hasil ekspor Edge Impulse
 // melalui Arduino IDE: Sketch -> Include Library -> Add .ZIP Library...
-#define USE_EDGE_IMPULSE 0
+#define USE_EDGE_IMPULSE 1
 #if USE_EDGE_IMPULSE
   // Sesuaikan nama header dengan nama proyek Edge Impulse Anda:
   #include <focuslamp_stage3_inferencing.h>
@@ -127,6 +127,9 @@ MlFocusClass lastAnnouncedMlClass = ML_NONE;
 float activeMlConfidence = 0.0f;
 char activeMlSource[12] = "none";
 uint32_t lastMlUpdateMs = 0;
+uint32_t lastServerMlMs = 0;
+bool hasServerMl = false;
+const uint32_t SERVER_ML_TIMEOUT_MS = 10000;
 const uint32_t ML_FRESH_TIMEOUT_MS = 15000;
 
 bool pendingCmdStart = false, pendingCmdStop = false;
@@ -229,17 +232,24 @@ void fillRing(uint8_t r, uint8_t g, uint8_t b, int level) {
 
 void applyMlPrediction(MlFocusClass cls, float conf, const char* source, uint32_t now) {
   if (cls == ML_NONE) return;
-  if (!shouldAcceptMlPrediction(USE_EDGE_IMPULSE != 0, source)) return;
+  bool serverFresh = isServerMlFresh(mqtt.connected(), hasServerMl, now, lastServerMlMs, SERVER_ML_TIMEOUT_MS);
+  if (!shouldAcceptMlPrediction(USE_EDGE_IMPULSE != 0, source, serverFresh)) return;
+  bool sourceChanged = strcmp(activeMlSource, source) != 0;
+  if (strcmp(source, "server") == 0) {
+    hasServerMl = true;
+    lastServerMlMs = now;
+  }
   activeMlClass = cls;
   activeMlConfidence = conf;
   strncpy(activeMlSource, source, sizeof(activeMlSource) - 1);
   activeMlSource[sizeof(activeMlSource) - 1] = '\0';
   lastMlUpdateMs = now;
 
-  if (cls != lastAnnouncedMlClass) {
+  if (cls != lastAnnouncedMlClass || sourceChanged) {
+    bool classChanged = cls != lastAnnouncedMlClass;
     lastAnnouncedMlClass = cls;
     Serial.printf("[ML-%s] Prediksi -> %s (conf=%.2f)\n", activeMlSource, mlClassName(cls), conf);
-    if (core.inSession()) {
+    if (classChanged && core.inSession()) {
       switch (cls) {
         case ML_LOW_LIGHT_RISK: PLAY(TONE_LOW_LIGHT); break;
         case ML_DISTRACTED:     PLAY(TONE_DISTRACTED); break;
@@ -359,9 +369,12 @@ void updateOled(uint32_t now) {
   display.display();
 }
 
-// ====================== 9. EDGE IMPULSE INFERENCE (ON-DEVICE) ======================
+// ====================== 9. EDGE IMPULSE INFERENCE (CADANGAN OFFLINE) ======================
 void runEdgeInferenceIfEnabled(uint32_t now) {
 #if USE_EDGE_IMPULSE
+  // Saat online & server Random Forest masih aktif merespons, Edge Impulse diam.
+  // Begitu WiFi/MQTT putus atau server tidak membalas > 10 detik, Edge Impulse otomatis mengambil alih.
+  if (!shouldRunEdgeFallback(true, mqtt.connected(), hasServerMl, now, lastServerMlMs, SERVER_ML_TIMEOUT_MS)) return;
   if (now - lastEdgeInfer < 1000) return;
   lastEdgeInfer = now;
 
@@ -421,6 +434,11 @@ void publishStatus() {
 
 void publishTelemetry() {
   char p[440];
+  // Saat MQTT tersambung tetapi aktif terakhir masih "edge" (baru pulih dari offline),
+  // kirim "edge_fallback" agar server kembali menjalankan Random Forest dan mengambil alih.
+  const char* reportedSource = (mqtt.connected() && strcmp(activeMlSource, "edge") == 0)
+                                   ? "edge_fallback"
+                                   : activeMlSource;
   snprintf(p, sizeof(p),
            "{\"device\":\"%s\",\"ts\":%lu,\"state\":\"%s\",\"distance_cm\":%.1f,\"distance_std\":%.2f,"
            "\"distance_delta\":%.1f,\"threshold_cm\":%.1f,\"present\":%s,\"dock\":%s,\"light_raw\":%d,"
@@ -431,7 +449,7 @@ void publishTelemetry() {
            lightRaw, lightPercent(lightRaw, LDR_BRIGHT_IS_LOW), brightness,
            (unsigned long)((core.inSession() ? core.s.focusMs : 0) / 1000),
            (unsigned long)(core.remainingMs() / 1000), core.paused ? "true" : "false",
-           mlClassName(activeMlClass), activeMlConfidence, activeMlSource,
+           mlClassName(activeMlClass), activeMlConfidence, reportedSource,
            demoMode ? "true" : "false");
   publishMsg("telemetry", p, false);
 }
