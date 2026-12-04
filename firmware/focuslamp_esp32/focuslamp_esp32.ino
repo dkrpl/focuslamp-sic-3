@@ -43,7 +43,7 @@
 
 // Ubah menjadi 1 setelah install library .zip hasil ekspor Edge Impulse
 // melalui Arduino IDE: Sketch -> Include Library -> Add .ZIP Library...
-#define USE_EDGE_IMPULSE 1
+#define USE_EDGE_IMPULSE 0
 #if USE_EDGE_IMPULSE
   // Sesuaikan nama header dengan nama proyek Edge Impulse Anda:
   #include <focuslamp_stage3_inferencing.h>
