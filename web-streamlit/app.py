@@ -23,11 +23,16 @@ import ui  # noqa: E402
 from common import STATE_LABEL, api, call, devices, health, logout, user  # noqa: E402
 from views import admin, beranda, chat, dataset, live, login, model_eval, perangkat, riwayat  # noqa: E402
 
-st.set_page_config(page_title="FocusLamp", page_icon=str(HERE / "assets" / "icon.svg"), layout="wide")
+st.set_page_config(
+    page_title="FocusLamp",
+    page_icon=str(HERE / "assets" / "icon.svg"),
+    layout="wide",
+    initial_sidebar_state="expanded" if st.session_state.get("token") else "collapsed",
+)
 ui.apply_theme()
 
 if not st.session_state.get("token"):
-    login.render()
+    st.navigation([st.Page(login.render, title="Masuk", default=True)], position="hidden").run()
     st.stop()
 
 # Segarkan data akun sekali per sesi browser (juga memastikan token masih berlaku)

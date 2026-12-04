@@ -244,7 +244,10 @@ div:has(> .st-key-fl_chatbox) { height: clamp(130px, calc(70vh - 315px), 320px) 
 }
 
 /* ================= Halaman login ================= */
-.stApp:has(.st-key-fl_login) [data-testid="stHeader"] { display: none; }
+.stApp:has(.st-key-fl_login) [data-testid="stHeader"],
+.stApp:has(.st-key-fl_login) [data-testid="stSidebar"],
+.stApp:has(.st-key-fl_login) [data-testid="stSidebarCollapsedControl"],
+.stApp:has(.st-key-fl_login) [data-testid="collapsedControl"] { display: none !important; }
 .st-key-fl_login { background: #FFFFFF; border-radius: 32px; padding: 14px 44px 22px 14px; box-shadow: 0 24px 60px rgba(15,63,56,0.14); }
 .fl-login-art { position: relative; overflow: hidden; color: #FFFFFF; border-radius: 26px; min-height: min(660px, calc(100vh - 110px));
   background: radial-gradient(circle at 55% 52%, rgba(126,240,205,0.38) 0%, rgba(126,240,205,0) 45%), linear-gradient(160deg, #3AA58C 0%, #1F6F62 55%, #0F3F38 100%);
