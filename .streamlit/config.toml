@@ -1,0 +1,17 @@
+# Salinan untuk Streamlit Community Cloud: config.toml WAJIB di root repo bila app.py ada di subfolder.
+# Isinya harus sama dengan web-streamlit/.streamlit/config.toml (dipakai saat dijalankan di laptop).
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#F3F8F6"
+secondaryBackgroundColor = "#E6F2EE"
+textColor = "#0F172A"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

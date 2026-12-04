@@ -1,0 +1,7 @@
+{
+  "name": "focuslamp-firebase-rules",
+  "private": true,
+  "description": "Uji aturan keamanan Firebase Realtime Database FocusLamp (tanpa internet)",
+  "scripts": { "test": "node rules.test.js" },
+  "devDependencies": { "targaryen": "^3.1.0" }
+}

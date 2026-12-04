@@ -1,0 +1,10 @@
+# Dashboard Streamlit FocusLamp.
+# Mode local (bawaan) menjalankan layanan FocusLamp di dalam Streamlit, jadi butuh paket backend juga:
+-r ../backend-fastapi/requirements.txt
+streamlit==1.67.0  # dikunci: CSS & komponen sudah diuji di versi ini
+httpx>=0.27.0
+python-dotenv>=1.0.1
+pandas>=2.2.0
+plotly>=5.24.0
+segno>=1.6.0  # QR siap cetak untuk ditempel di bawah lampu (Panel Admin)
+pytest>=8.0.0

@@ -1,0 +1,60 @@
+# Kredensial — JANGAN pernah di-commit
+.env
+**/.env
+firmware/focuslamp_esp32/secrets.h
+android-app/local.properties
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+# Kunci akun layanan Firebase (file .json dari Firebase Console) — RAHASIA
+backend-fastapi/firebase-key.json
+**/*firebase-adminsdk*.json
+**/serviceAccount*.json
+# google-services.json Android tidak rahasia, tapi tetap tidak perlu dipublikasikan
+android-app/app/google-services.json
+
+# Cadangan & file sisa di laptop (bukan bagian proyek)
+_backup/
+_to_delete/
+
+# Dokumen, video, & skrip sumber diagram (tidak perlu di-push ke GitHub)
+laporan/
+video/
+docs/diagram_sumber/
+*.mp4
+*.mov
+*.mkv
+*.avi
+
+# Data runtime (akun, riwayat, password admin awal, kunci JWT)
+backend-fastapi/data/*
+!backend-fastapi/data/.gitkeep
+
+# Cadangan dataset otomatis & dummy uji coba ML
+ml/data/*.bak.csv
+ml/data/bootstrap_test_only.csv
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Android / Gradle
+android-app/.gradle/
+android-app/.kotlin/
+android-app/build/
+android-app/app/build/
+android-app/.idea/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Node (uji aturan Firebase)
+firebase/node_modules/
+
+# OS & file sementara Office
+.DS_Store
+Thumbs.db
+~$*

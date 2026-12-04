@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo bohlam FocusLamp (sama dengan logo dashboard web), di tengah area aman ikon adaptif -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.85"
+        android:scaleY="0.85"
+        android:translateX="29.35"
+        android:translateY="26.8">
+        <path
+            android:pathData="M8,18a26,26 0,0 1,42 0M14,23a18,18 0,0 1,30 0M29,20a14,14 0,0 0,-9 24.5c1.5,1.4 2.5,3.3 2.5,5.5h13c0,-2.2 1,-4.1 2.5,-5.5A14,14 0,0 0,29 20zM23,55h12M25,60h8"
+            android:strokeWidth="3.4"
+            android:strokeColor="#0F766E"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

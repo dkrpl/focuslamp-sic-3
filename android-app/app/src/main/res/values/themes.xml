@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema dasar jendela; tampilan sesungguhnya diatur Jetpack Compose (ui/Theme.kt) -->
+    <style name="Theme.FocusLamp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorAccent">@color/teal</item>
+    </style>
+</resources>

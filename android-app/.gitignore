@@ -1,0 +1,11 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+# Konfigurasi Firebase per project — unduh sendiri dari Firebase Console
+app/google-services.json
