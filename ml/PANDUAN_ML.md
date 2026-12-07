@@ -199,7 +199,7 @@ Yang perlu diingat:
 | `dock` tidak pernah berubah | Saklar dock | Tes tekan saklar, cek kabel |
 | Colab: `train_stage3.py belum di-upload` | File `.py` belum ikut dipilih | Jalankan ulang sel upload, pilih 2 file sekaligus (tahan Ctrl) |
 | Colab: metode split tertulis *acak per baris – PERHATIAN* | Ada kelas yang take-nya kurang dari 2–3 | Rekam take tambahan untuk kelas itu, lalu ulangi Colab (angka dari split acak tidak akurat untuk evaluasi) |
-| Dashboard: model gagal dimuat setelah diganti | Versi scikit-learn berbeda | Jangan hapus sel pertama Colab (versi 1.7.2), ulangi training |
+| Dashboard: model gagal dimuat setelah diganti | Versi scikit-learn berbeda | Jangan hapus sel pertama Colab (versi 1.9.0), ulangi training |
 | Masih muncul peringatan DUMMY | Zip diekstrak ke folder yang salah | Pastikan `focus_classifier.joblib` ada langsung di `ml\artifacts\` |
 
 **Aturan penting:** jangan pernah mengarang atau mengedit angka sensor. Kalau data kurang, rekam lagi. Data asli yang akurasinya 85% jauh lebih berharga daripada data buatan yang 100%.

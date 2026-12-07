@@ -1,0 +1,9 @@
+,Model,Pembagian data,Baris latih/uji,Accuracy (%),F1 makro (%),CV F1 per take (%)
+E1,"Model awal (data mentah, kedalaman 10, 5 fitur)",Per rekaman (take) ±67:33,240/120,45.0,38.8,39.3 ± 7.0
+E2,"Model awal (data mentah, kedalaman 10, 5 fitur)",Acak per baris 70:30,252/108,81.5,81.4,39.3 ± 7.0
+E3,"Model awal (data mentah, kedalaman 10, 5 fitur)",Acak per baris 75:25,270/90,81.1,80.8,39.3 ± 7.0
+E4,"Model awal (data mentah, kedalaman 10, 5 fitur)",Acak per baris 80:20,288/72,81.9,81.5,39.3 ± 7.0
+E5,"Model tuning (data bersih, kedalaman 3, 4 fitur)",Per rekaman (take) ±68:32,169/81,82.7,82.4,67.3 ± 11.6
+E6,"Model tuning (data bersih, kedalaman 3, 4 fitur)",Acak per baris 70:30,175/75,78.7,78.8,67.3 ± 11.6
+E7,"Model tuning (data bersih, kedalaman 3, 4 fitur)",Acak per baris 75:25,187/63,79.4,79.7,67.3 ± 11.6
+E8,"Model tuning (data bersih, kedalaman 3, 4 fitur)",Acak per baris 80:20,200/50,76.0,76.4,67.3 ± 11.6

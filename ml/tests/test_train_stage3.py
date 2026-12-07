@@ -91,3 +91,63 @@ def test_hanya_satu_algoritma_random_forest(tmp_path: Path):
     assert "model_comparison" not in m and m["model_params"]["n_estimators"] == 150
     bundle = joblib.load(tmp_path / "art" / "focus_classifier.joblib")
     assert isinstance(bundle["model"].steps[-1][1], RandomForestClassifier)
+
+
+def test_clean_rejects_hcsr04_glitches_and_model_accepts_ndarray(tmp_path: Path):
+    csv_path = generate_bootstrap_test_dataset(tmp_path / "sample.csv", seed=19)
+    raw = pd.read_csv(csv_path)
+    # Inject 3 HC-SR04 hardware glitch rows (near-field <8cm, timeout 250cm, spike std >35)
+    glitches = pd.DataFrame(
+        [
+            {
+                "timestamp_utc": "2026-12-03T06:49:28+00:00",
+                "take_id": "OPTIMAL_FOCUS-T01",
+                "distance_cm": 3.58,
+                "distance_std": 1.0,
+                "distance_delta": -51.42,
+                "light_raw": 1500,
+                "light_pct": 63,
+                "dock": 1,
+                "label": "OPTIMAL_FOCUS",
+            },
+            {
+                "timestamp_utc": "2026-12-03T06:49:28+00:00",
+                "take_id": "OPTIMAL_FOCUS-T01",
+                "distance_cm": 250.0,
+                "distance_std": 1.0,
+                "distance_delta": 195.0,
+                "light_raw": 1500,
+                "light_pct": 63,
+                "dock": 1,
+                "label": "OPTIMAL_FOCUS",
+            },
+            {
+                "timestamp_utc": "2026-12-03T06:49:28+00:00",
+                "take_id": "OPTIMAL_FOCUS-T01",
+                "distance_cm": 45.0,
+                "distance_std": 95.0,
+                "distance_delta": -10.0,
+                "light_raw": 1500,
+                "light_pct": 63,
+                "dock": 1,
+                "label": "OPTIMAL_FOCUS",
+            },
+        ]
+    )
+    dirty_path = tmp_path / "dirty.csv"
+    pd.concat([raw, glitches], ignore_index=True).to_csv(dirty_path, index=False)
+
+    cleaned = load_and_clean_dataset(dirty_path)
+    assert (cleaned["distance_cm"] >= 10.0).all()
+    assert (cleaned["distance_cm"] < 250.0).all()
+    assert (cleaned["distance_std"] <= 35.0).all()
+
+    out_dir = tmp_path / "art"
+    train_and_evaluate(dirty_path, artifacts_dir=out_dir, is_real_sensor_data=False)
+    model = joblib.load(out_dir / "focus_classifier.joblib")["model"]
+    probe_df = pd.DataFrame(
+        [{"distance_cm": 55.0, "distance_std": 1.0, "distance_delta": -120.0, "light_pct": 70, "dock": 1}]
+    )[FEATURE_COLS]
+    # Even with wildly drifted distance_delta (-120), prediction stays OPTIMAL_FOCUS for both DataFrame & ndarray
+    assert model.predict(probe_df)[0] == "OPTIMAL_FOCUS"
+    assert model.predict(probe_df.to_numpy())[0] == "OPTIMAL_FOCUS"

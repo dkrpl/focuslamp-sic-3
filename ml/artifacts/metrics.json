@@ -1,10 +1,10 @@
 {
-  "trained_at_utc": "2026-12-03T16:44:26+00:00",
+  "trained_at_utc": "2026-12-07T06:03:44+00:00",
   "dataset_path": "dataset_focuslamp_stage3.csv",
   "is_real_sensor_data": true,
-  "total_rows": 360,
-  "train_rows": 240,
-  "test_rows": 120,
+  "total_rows": 250,
+  "train_rows": 169,
+  "test_rows": 81,
   "split_method": "per take (StratifiedGroupKFold, 12 take, min 3 take/kelas) - tidak ada rekaman yang muncul di train dan test sekaligus",
   "n_takes": 12,
   "takes_per_class": {
@@ -27,97 +27,99 @@
     "AWAY"
   ],
   "class_distribution": {
-    "OPTIMAL_FOCUS": 90,
-    "LOW_LIGHT_RISK": 90,
-    "DISTRACTED": 90,
-    "AWAY": 90
+    "AWAY": 73,
+    "OPTIMAL_FOCUS": 62,
+    "LOW_LIGHT_RISK": 61,
+    "DISTRACTED": 54
   },
   "model_name": "RandomForest",
   "best_model": "RandomForest",
   "model_params": {
     "n_estimators": 150,
-    "max_depth": 10,
-    "min_samples_leaf": 2,
+    "max_depth": 3,
+    "min_samples_leaf": 10,
+    "max_features": "sqrt",
+    "max_samples": 0.6,
     "class_weight": "balanced"
   },
-  "accuracy": 0.55,
-  "precision_macro": 0.4793,
-  "recall_macro": 0.55,
-  "f1_macro": 0.4916,
+  "accuracy": 0.8272,
+  "precision_macro": 0.8276,
+  "recall_macro": 0.8246,
+  "f1_macro": 0.8242,
   "confusion_matrix": [
     [
+      14,
       1,
-      3,
-      21,
-      5
+      0,
+      2
     ],
     [
-      0,
-      24,
-      0,
-      6
-    ],
-    [
-      0,
-      0,
-      27,
-      3
-    ],
-    [
-      6,
       4,
-      6,
-      14
+      26,
+      0,
+      0
+    ],
+    [
+      1,
+      4,
+      16,
+      0
+    ],
+    [
+      0,
+      0,
+      2,
+      11
     ]
   ],
   "classification_report": {
     "OPTIMAL_FOCUS": {
-      "precision": 0.14285714285714285,
-      "recall": 0.03333333333333333,
-      "f1-score": 0.05405405405405406,
-      "support": 30.0
+      "precision": 0.7368421052631579,
+      "recall": 0.8235294117647058,
+      "f1-score": 0.7777777777777778,
+      "support": 17.0
     },
     "LOW_LIGHT_RISK": {
-      "precision": 0.7741935483870968,
-      "recall": 0.8,
-      "f1-score": 0.7868852459016393,
+      "precision": 0.8387096774193549,
+      "recall": 0.8666666666666667,
+      "f1-score": 0.8524590163934426,
       "support": 30.0
     },
     "DISTRACTED": {
-      "precision": 0.5,
-      "recall": 0.9,
-      "f1-score": 0.6428571428571429,
-      "support": 30.0
+      "precision": 0.8888888888888888,
+      "recall": 0.7619047619047619,
+      "f1-score": 0.8205128205128205,
+      "support": 21.0
     },
     "AWAY": {
-      "precision": 0.5,
-      "recall": 0.4666666666666667,
-      "f1-score": 0.4827586206896552,
-      "support": 30.0
+      "precision": 0.8461538461538461,
+      "recall": 0.8461538461538461,
+      "f1-score": 0.8461538461538461,
+      "support": 13.0
     },
-    "accuracy": 0.55,
+    "accuracy": 0.8271604938271605,
     "macro avg": {
-      "precision": 0.4792626728110599,
-      "recall": 0.55,
-      "f1-score": 0.4916387658756229,
-      "support": 120.0
+      "precision": 0.827648629431312,
+      "recall": 0.8245636716224952,
+      "f1-score": 0.8242258652094717,
+      "support": 81.0
     },
     "weighted avg": {
-      "precision": 0.4792626728110599,
-      "recall": 0.55,
-      "f1-score": 0.4916387658756229,
-      "support": 120.0
+      "precision": 0.8315342318360617,
+      "recall": 0.8271604938271605,
+      "f1-score": 0.8274908882073423,
+      "support": 81.0
     }
   },
-  "cv_f1_macro_mean": 0.374,
-  "cv_f1_macro_std": 0.0915,
+  "cv_f1_macro_mean": 0.6727,
+  "cv_f1_macro_std": 0.1156,
   "cv_folds": 3,
   "feature_importance": {
-    "distance_cm": -0.031,
-    "distance_std": -0.0126,
-    "distance_delta": -0.028,
-    "light_pct": 0.2104,
-    "dock": 0.054
+    "distance_cm": 0.1245,
+    "distance_std": 0.0067,
+    "distance_delta": 0.0,
+    "light_pct": 0.3674,
+    "dock": 0.2416
   },
   "confusion_matrix_png": "confusion_matrix.png",
   "feature_importance_png": "feature_importance.png",

@@ -138,6 +138,6 @@ Ikuti [`android-app/README.md`](android-app/README.md): daftarkan aplikasi di Fi
 | Sidebar: *Database: SQLite lokal* padahal sudah diatur Firebase | Jalankan `python backend-fastapi\cek_firebase.py` |
 | Lampu tidak merespons prediksi | Sesi belum dimulai: taruh HP di dock, klik Mulai |
 | Halaman Evaluasi Model masih DUMMY | Ulangi Langkah 4 (ekstrak zip ke `ml\artifacts\`) |
-| Model dari Colab gagal dibaca | Pastikan sel pertama Colab (scikit-learn 1.7.2) dijalankan |
+| Model dari Colab gagal dibaca | Pastikan sel pertama Colab (scikit-learn 1.9.0) dijalankan |
 | Android: tombol Mulai abu-abu | Baca keterangan di bawah tombol; biasanya jembatan (dashboard) belum menyala |
 | Lupa password admin | Mode Firebase: Firebase Console → Authentication → reset password. Mode SQLite: password = `ADMIN_INITIAL_PASSWORD` saat dashboard pertama kali dijalankan; bila waktu itu kosong, lihat `backend-fastapi\data\ADMIN_PASSWORD_AWAL.txt` |

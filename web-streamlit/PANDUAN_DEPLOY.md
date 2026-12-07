@@ -214,7 +214,7 @@ Log lengkap: buka aplikasi → **Manage app** (pojok kanan bawah, hanya terlihat
 
 | Gejala | Penyebab & solusi |
 |---|---|
-| Build gagal: `No matching distribution … scikit-learn==1.7.2` | Versi Python bukan 3.12. Ganti di Settings bila pilihannya ada; kalau tidak ada, hapus aplikasi (⋮ → Delete) lalu deploy ulang dengan **Python 3.12** (link bisa dipakai lagi) |
+| Build gagal: `No matching distribution … scikit-learn==1.9.0` | Versi Python bukan 3.12. Ganti di Settings bila pilihannya ada; kalau tidak ada, hapus aplikasi (⋮ → Delete) lalu deploy ulang dengan **Python 3.12** (link bisa dipakai lagi) |
 | `ModuleNotFoundError` | Ada file yang belum ter-push. Cek `git status`, lalu commit & push lagi |
 | Sidebar: *Database: SQLite lokal* | Secrets Firebase salah atau kurang. Buka Panel Admin: keterangan Database menyebut alasannya (*Firebase gagal: …*). Ulangi Bagian 4 & tempel ulang Secrets |
 | *MQTT belum tersambung* | Cek `MQTT_*` di Secrets sama dengan `.env` laptop yang berhasil. Pastikan akun EMQX untuk server masih aktif |

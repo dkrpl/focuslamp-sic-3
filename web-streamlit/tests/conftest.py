@@ -11,6 +11,22 @@ for p in (WEB, BACKEND):
         sys.path.insert(0, str(p))
 
 
+@pytest.fixture(autouse=True)
+def _isolasi_dari_layanan_asli(monkeypatch):
+    """Tes TIDAK BOLEH menyentuh Firebase/EMQX/Gemini asli.
+
+    backend-fastapi/app/main.py membaca backend-fastapi/.env saat di-import (DB_BACKEND=firebase di laptop tim).
+    Karena .env tidak menimpa variabel yang sudah ada, nilai aman di bawah ini dipasang lebih dulu.
+    """
+    monkeypatch.setenv("DB_BACKEND", "sqlite")
+    monkeypatch.setenv("MQTT_ENABLED", "false")
+    monkeypatch.setenv("LLM_PROVIDER", "disabled")
+    monkeypatch.setenv("PUSH_ENABLED", "false")
+    for key in ("FIREBASE_SERVICE_ACCOUNT_JSON", "FIREBASE_SERVICE_ACCOUNT_FILE", "FIREBASE_DATABASE_URL",
+                "FIREBASE_WEB_API_KEY", "GEMINI_API_KEY"):
+        monkeypatch.setenv(key, "")
+
+
 @pytest.fixture()
 def backend(tmp_path, monkeypatch):
     """Backend FastAPI asli (tanpa MQTT/LLM) yang dipanggil dashboard lewat transport uji."""

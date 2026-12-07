@@ -1,6 +1,6 @@
 numpy>=1.26.0
 pandas>=2.2.0
-scikit-learn==1.7.2  # dikunci: versi sama di laptop & Colab agar model .joblib bisa dibaca
+scikit-learn==1.9.0  # dikunci: versi sama di laptop & Colab agar model .joblib bisa dibaca
 matplotlib>=3.9.0
 joblib>=1.4.0
 pyserial>=3.5

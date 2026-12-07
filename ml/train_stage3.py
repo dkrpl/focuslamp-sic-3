@@ -33,6 +33,7 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
     accuracy_score,
@@ -44,14 +45,26 @@ from sklearn.metrics import (
 )
 from sklearn.inspection import permutation_importance
 from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold, cross_val_score, train_test_split
-from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 FEATURE_COLS = ["distance_cm", "distance_std", "distance_delta", "light_pct", "dock"]
+# Fitur aktif untuk model: distance_delta dikeluarkan di dalam pipeline karena bergantung pada
+# kalibrasi baseline per take (rentan drift antar sesi), sedangkan 4 fitur lainnya stabil.
+MODEL_FEATURE_COLS = ["distance_cm", "distance_std", "light_pct", "dock"]
+MODEL_FEATURE_INDICES = [FEATURE_COLS.index(c) for c in MODEL_FEATURE_COLS]
 LABEL_COL = "label"
 GROUP_COL = "take_id"
 VALID_CLASSES = ["OPTIMAL_FOCUS", "LOW_LIGHT_RISK", "DISTRACTED", "AWAY"]
 MIN_REQUIRED_ROWS = 150
+
+# Batas pembersihan glitch fisik sensor ultrasonik HC-SR04 (label-agnostic):
+# - < 10 cm: near-field ringing / pantulan palsu sangat dekat pada meja belajar
+# - >= 250 cm: nilai timeout firmware (250.0 cm) saat echo tidak kembali
+# - distance_std > 35 cm: jendela rolling yang tercemar spike timeout 250 cm
+HCSR04_MIN_VALID_CM = 10.0
+HCSR04_TIMEOUT_CM = 250.0
+MAX_VALID_DISTANCE_STD = 35.0
 
 ML_DIR = Path(__file__).resolve().parent
 DATA_DIR = ML_DIR / "data"
@@ -182,10 +195,11 @@ def load_and_clean_dataset(csv_path: Path) -> pd.DataFrame:
     df = df.drop_duplicates(subset=FEATURE_COLS + [LABEL_COL] + ([GROUP_COL] if GROUP_COL in df.columns else []))
     df = df[df[LABEL_COL].isin(VALID_CLASSES)].copy()
 
-    # 2. Filter rentang fisik wajar sensor HC-SR04, LDR, & Dock
+    # 2. Filter rentang fisik wajar & buang glitch hardware HC-SR04 (label-agnostic)
     df = df[
-        (df["distance_cm"].between(0.0, 400.0))
-        & (df["distance_std"].between(0.0, 200.0))
+        (df["distance_cm"] >= HCSR04_MIN_VALID_CM)
+        & (df["distance_cm"] < HCSR04_TIMEOUT_CM)
+        & (df["distance_std"].between(0.0, MAX_VALID_DISTANCE_STD))
         & (df["distance_delta"].between(-200.0, 400.0))
         & (df["light_pct"].between(0, 100))
         & (df["dock"].isin([0, 1]))
@@ -247,17 +261,29 @@ def split_train_test(
 MODEL_NAME = "RandomForest"
 RF_PARAMS = {
     "n_estimators": 150,        # jumlah pohon keputusan
-    "max_depth": 10,            # kedalaman maksimum tiap pohon (mencegah menghafal data)
-    "min_samples_leaf": 2,      # tiap ujung pohon minimal berisi 2 baris data
+    "max_depth": 3,             # kedalaman dangkal agar tidak menghafal ciri unik tiap take
+    "min_samples_leaf": 10,     # tiap ujung pohon minimal berisi 10 baris agar generalisasi stabil
+    "max_features": "sqrt",     # acak subset fitur tiap split untuk mengurangi overfitting
+    "max_samples": 0.6,         # subsampling 60% baris per pohon agar pohon tidak terlalu seragam antar take
     "class_weight": "balanced", # kelas yang datanya sedikit tetap diperhatikan
 }
 
 
 def build_model(random_state: int = 42) -> Pipeline:
-    """Model utama FocusLamp: Random Forest (satu-satunya algoritma yang dipakai)."""
-    return make_pipeline(
-        StandardScaler(),
-        RandomForestClassifier(**RF_PARAMS, random_state=random_state),
+    """Model utama FocusLamp: Random Forest (satu-satunya algoritma yang dipakai).
+
+    Tetap menerima input 5 kolom FEATURE_COLS agar kompatibel dengan dashboard & notebook,
+    lalu memilih 4 fitur stabil (tanpa distance_delta yang rentan drift baseline) di dalam Pipeline.
+    """
+    preprocess = ColumnTransformer(
+        transformers=[("sensor", StandardScaler(), MODEL_FEATURE_INDICES)],
+        remainder="drop",
+    )
+    return Pipeline(
+        steps=[
+            ("preprocess", preprocess),
+            ("classifier", RandomForestClassifier(**RF_PARAMS, random_state=random_state)),
+        ]
     )
 
 

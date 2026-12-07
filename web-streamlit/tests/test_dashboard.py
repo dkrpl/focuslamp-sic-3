@@ -147,3 +147,11 @@ def test_halaman_rekam_dataset_admin(backend):
     # 3) Panel Admin tetap aman
     t = AppTest.from_function(_page_runner, args=("views.admin", api.token), default_timeout=30).run()
     assert not t.exception, t.exception
+
+
+def test_tes_tidak_memakai_firebase_asli(backend):
+    """Pengaman: database tes harus SQLite sementara, bukan Firebase milik tim."""
+    from app.services.db_service import FocusDBService
+
+    db = backend.app.state.focus.db
+    assert isinstance(db, FocusDBService) and not getattr(db, "firebase_error", "")
