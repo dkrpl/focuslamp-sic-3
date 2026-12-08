@@ -43,7 +43,7 @@
 
 // Ubah menjadi 1 setelah install library .zip hasil ekspor Edge Impulse
 // melalui Arduino IDE: Sketch -> Include Library -> Add .ZIP Library...
-#define USE_EDGE_IMPULSE 0
+#define USE_EDGE_IMPULSE 1
 #if USE_EDGE_IMPULSE
   // Sesuaikan nama header dengan nama proyek Edge Impulse Anda:
   #include <focuslamp_stage3_inferencing.h>
@@ -51,7 +51,7 @@
 
 // ====================== 1. KONFIGURASI ======================
 const bool USE_MQTT = true;            // false = mode offline / USB Serial saja
-const bool LDR_BRIGHT_IS_LOW = true;   // Kalibrasi arah modul LDR fisik Anda
+const bool LDR_BRIGHT_IS_LOW = false;   // Kalibrasi arah modul LDR fisik Anda
 bool demoMode = false;                 // false = normal (25 mnt), true = cepat (2 mnt)
 bool csvStreamMode = false;            // ketik `csv on` di Serial untuk rekam dataset real
 bool sensorMonitor = true;             // tampilkan SEMUA data sensor tiap 1 detik (ketik `sensor off` untuk berhenti)
@@ -63,7 +63,7 @@ const uint16_t DURATION_PRESETS[] = {1, 2, 5, 10, 15, 20, 25, 30, 45, 60};
 // ====================== 2. PIN / GPIO ======================
 const int PIN_TRIG      = 5;
 const int PIN_ECHO      = 18;
-const int PIN_LDR       = 34;
+const int PIN_LDR       = 35;
 const int PIN_DOCK      = 27;
 const int PIN_BTN_START = 32;
 const int PIN_BTN_END   = 33;
@@ -118,6 +118,12 @@ float distanceStd = 0.0f;
 float distanceDelta = 0.0f;
 float idleBaselineCm = 55.0f;
 int lightRaw = 1500;
+// Perataan bacaan LDR: 1 sampel tiap 5 ms, dirata-rata halus (EMA) supaya
+// getaran ADC ESP32 dan kedipan lampu ruangan tidak membuat nilai melompat.
+const uint32_t LIGHT_SAMPLE_MS = 5;
+const float LIGHT_SMOOTHING = 0.05f;   // makin kecil = makin halus tapi makin lambat
+float lightFiltered = -1.0f;
+uint32_t lastLightSampleMs = 0;
 int brightness = 120;
 bool dockOn = false;
 
@@ -742,7 +748,12 @@ void loop() {
   readSerialCommands(now);
 
   readDock(now);
-  lightRaw = analogRead(PIN_LDR);
+  if (lightFiltered < 0 || now - lastLightSampleMs >= LIGHT_SAMPLE_MS) {
+    lastLightSampleMs = now;
+    int sample = analogRead(PIN_LDR);
+    lightFiltered = (lightFiltered < 0) ? sample : lightFiltered + LIGHT_SMOOTHING * (sample - lightFiltered);
+    lightRaw = (int)(lightFiltered + 0.5f);
+  }
   brightness = brightnessFromLight(lightRaw, LDR_BRIGHT_IS_LOW);
 
   if (now - lastDistRead >= 200) {
