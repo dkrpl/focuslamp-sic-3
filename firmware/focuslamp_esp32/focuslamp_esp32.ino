@@ -14,7 +14,7 @@
 //
 //  Komponen Fisik (11 komponen utama FocusLamp Stage 3):
 //    - HC-SR04: TRIG GPIO5, ECHO GPIO18 (wajib pembagi tegangan 5V -> 3,3V)
-//    - LDR sensor module: AO GPIO34 (ADC1)
+//    - LDR 2 kaki + resistor 10k: 3V3 -> LDR -> GPIO34 (ADC1) -> 10k -> GND
 //    - Sensor Dock HP fisik: GPIO27 (INPUT_PULLUP, aktif LOW)
 //    - Push button START (GPIO32) & END (GPIO33)
 //    - NeoPixel Ring 16 LED: DIN GPIO4 (adaptor 5V 2A, kecerahan max 200)
@@ -63,7 +63,7 @@ const uint16_t DURATION_PRESETS[] = {1, 2, 5, 10, 15, 20, 25, 30, 45, 60};
 // ====================== 2. PIN / GPIO ======================
 const int PIN_TRIG      = 5;
 const int PIN_ECHO      = 18;
-const int PIN_LDR       = 35;
+const int PIN_LDR       = 34;
 const int PIN_DOCK      = 27;
 const int PIN_BTN_START = 32;
 const int PIN_BTN_END   = 33;

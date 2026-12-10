@@ -18,7 +18,7 @@ Firmware ditargetkan langsung untuk **ESP32 DevKit V1 fisik** memakai **Arduino 
 
 1. **ESP32 DevKit V1** (1)
 2. **HC-SR04** (1) — `TRIG` GPIO5, `ECHO` GPIO18 (**wajib pembagi tegangan 5V → 3,3V**, mis. 1 kΩ + 2 kΩ)
-3. **LDR sensor module** (1) — `AO` GPIO34 (3,3V, ADC1)
+3. **LDR 2 kaki + resistor 10 kΩ** (1+1) — pembagi tegangan: 3V3 → LDR → GPIO34 (ADC1) → 10 kΩ → GND; `LDR_BRIGHT_IS_LOW = false`
 4. **Sensor Dock HP fisik** (1) — GPIO27 (`INPUT_PULLUP`, aktif LOW)
 5. **Push button START hijau & END merah** (2) — GPIO32 & GPIO33
 6. **NeoPixel ring 16 LED WS2812** (1) — `DIN` GPIO4 (**wajib adaptor 5V 2A**, kecerahan dibatasi max 200)
